@@ -1,0 +1,76 @@
+version: v0.4
+project:
+  name: "AmenSAT — Weighted Max-Horn-SAT approximation and a conditional P = NP consequence"
+  description: "A weighted Max-Cut approximation transfer to a family of Horn formulas and the conditional P = NP consequence of a hypothetical unrestricted weighted Horn approximation."
+  authors:
+    - name: "Frank Vega"
+      orcid: "0000-0001-8210-4126"
+      affiliation: "Information Physics Institute"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - name: "Frank Vega"
+      github: "frankvegadelgado"
+
+classification:
+  arxiv: ["cs.CC", "cs.DS"]
+  msc: ["68Q25", "68W25"]
+
+paper: doc/paper.tex
+lean_toolchain_file: lean-toolchain
+
+sources:
+  - title: "Weighted Max-Horn-SAT approximation and a conditional P = NP consequence"
+    type: manuscript
+    relationship: formalizes
+    authors: ["Frank Vega"]
+  - title: "The Unique Games Theorem"
+    type: preprint
+    relationship: background
+    authors: ["OpenAI"]
+  - title: "Tight approximability of MAX 2-SAT and relatives, under UGC"
+    relationship: background
+    authors: ["Joshua Brakensiek", "Neng Huang", "Uri Zwick"]
+
+automation:
+  methods:
+    - method: other
+      notes: "Codex assisted with the Lean implementation and manuscript. Lean checks the proofs and the repository configures Comparator for the two public theorems."
+
+review:
+  status: "self-assessed"
+  notes: "The project configures the Lean kernel build and Linux Comparator checks."
+
+repository:
+  role: substantive-development
+  related_formalizations: []
+
+main_result:
+  name: horn_cut_reduction
+  paper_theorem: thm:horn-cut
+  statement: "The weighted Max-Cut construction gives an NP-hard family of weighted MAX {1,2}-HORN-SAT with a deterministic polynomial-time 1919/2000 approximation. Lean checks the score identity and approximation transfer under the cited cut-quality premise. A second theorem derives the conditional P = NP consequence of a hypothetical unrestricted approximation."
+  lean_modules: [AmenSAT.HornCut, AmenSAT.CitedResults]
+  cited_not_formalized:
+    - "Goemans-Williamson weighted Max-Cut approximation and Mahajan-Ramesh derandomization."
+    - "Garey-Johnson-Stockmeyer, NP-hardness of Simple Max-Cut."
+    - "Brakensiek, Huang, and Zwick, Tight approximability of MAX 2-SAT and relatives, under UGC, Theorem 5.12 (https://arxiv.org/abs/2310.12911)."
+    - "OpenAI, The Unique Games Theorem, Theorem 1.1 (https://github.com/openai/math/tree/main/preprints/The-Unique-Games-Theorem-September-23-2026)."
+
+modules:
+  - name: AmenSAT.Syntax
+    path: AmenSAT/Syntax.lean
+    status: formalized
+    notes: "Boolean assignments, signed literals and Horn clause semantics."
+  - name: AmenSAT.CitedResults
+    path: AmenSAT/CitedResults.lean
+    status: axiomatized_as_hypotheses
+    notes: "The cited Horn threshold supplies the hardness hypothesis. Lean proves the gap decision rule and the implication."
+
+  - name: AmenSAT.HornCut
+    path: AmenSAT/HornCut.lean
+    status: formalized
+    notes: "Weighted graph-to-Horn construction, score and decision identities, and 1919/2000 approximation transfer."
+
+unformalized_in_lean:
+  - "The weighted Max-Cut solver, its runtime, and the NP-hardness of Simple Max-Cut."
+  - "The Unique Games theorem, the Horn gap hardness reduction, and the polynomial running time of the composed classifier."
+

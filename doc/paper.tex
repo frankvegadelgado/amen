@@ -1,0 +1,50 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title[Weighted Max-Horn-SAT and a conditional consequence]{Weighted Max-Horn-SAT approximation and a conditional $P=NP$ consequence}
+\author{Frank Vega}
+\address{Information Physics Institute}
+\email{vega.frank@gmail.com}
+\subjclass[2020]{68Q25, 68W25}
+\keywords{weighted Horn satisfiability, approximation hardness, Unique Games, Lean 4}
+\begin{document}
+\begin{abstract}
+A weighted Max-Cut reduction gives a deterministic polynomial-time $1919/2000$ approximation on a graph-derived family of weighted MAX $\{1,2\}$-HORN-SAT instances with unbounded variable occurrences. Under the Unique Games Conjecture, a deterministic polynomial-time $1919/2000$ approximation for unrestricted weighted MAX $\{1,2\}$-HORN-SAT would imply $\mathrm{P}=\mathrm{NP}$. The argument turns such an approximation into a decision algorithm for a fixed promise gap from the Horn-SAT hardness result of Brakensiek, Huang, and Zwick. The Lean development verifies the weighted Max-Cut score identity, the approximation transfer, and the implication from the cited hardness premise.
+\end{abstract}
+\maketitle
+
+\section{Weighted Horn formulas from Max-Cut}
+Let $G=(V,E,w)$ be a simple graph with nonnegative rational edge weights, and let $W=\sum_{e\in E} w_e$. Use one variable $x_v$ for each vertex. An edge $uv$ contributes the two units $(x_u)$ and $(x_v)$ and two copies of $(\neg x_u\lor\neg x_v)$, all of weight $w_{uv}$. Denote the formula by $F_G$. After merging repetitions, a unit has weight equal to its vertex's incident edge weight, and a negative binary clause has weight twice its edge weight. These equalities characterize the family after discarding zero weights, so the graph can be recovered from the binary weights and checked against the unit weights in polynomial time.
+
+\begin{theorem}\label{thm:horn-cut}
+There exists a deterministic polynomial-time $1919/2000$-approximation for weighted MAX $\{1,2\}$-HORN-SAT on the family $\{F_G\}$, with arbitrary graph degrees and nonnegative rational weights. Exact optimization on this family is NP-hard.
+\end{theorem}
+\begin{proof}
+Every edge contributes $2w_{uv}$ if its endpoints agree and $3w_{uv}$ if they differ. Thus the score is $2W+C$, where $C$ is the weight of the cut induced by the assignment. Unit edge weights and the decision threshold $2W+k$ give a reduction from Simple Max-Cut \cite{GareyJohnsonStockmeyer1976}. Let $C^*$ be the maximum cut weight. Run Goemans--Williamson with the Mahajan--Ramesh derandomization, using a fixed precision allowance to obtain $2000C\ge1757C^*$ \cite{GoemansWilliamson1995,MahajanRamesh1999}. Since $C^*\le W$, this gives
+\[
+  2000(2W+C)-1919(2W+C^*)\ge162(W-C^*)\ge0.
+\]
+The cut yields the Boolean assignment directly. When $W=0$, every assignment has the optimum value zero.
+\end{proof}
+The family permits unbounded variable occurrences. Its definition ties the weights of the positive units to the negative binary clauses. The ratio $1919/2000=0.9595$ is specific to this family. The unrestricted weighted problem allows independent clause weights and additional Horn clause forms.
+
+
+\section{The weighted Horn promise gap}
+An instance has clauses of one or two literals with nonnegative rational weights. Each clause has at most one positive literal, and the objective is the total weight of satisfied clauses. Brakensiek, Huang, and Zwick use the complementary Horn convention, which gives the same scores after negating every variable. Their Theorem~5.12 gives UG-hardness above the approximation threshold $\alpha^*\approx0.94615981$ \cite{BrakensiekHuangZwick2024}. Since $\alpha^*<19/20$, their gap reduction makes it NP-hard under UGC to distinguish instances of optimum at least $k$ from instances of optimum strictly less than $19k/20$. We may scale the weights and $k$ by a common denominator to make them integers with polynomial encoding length.
+
+\section{Conditional consequence}
+\begin{theorem}\label{thm:ugc-collapse}
+Assume the Unique Games Conjecture. If a deterministic polynomial-time algorithm achieves approximation ratio $1919/2000$ on all weighted MAX $\{1,2\}$-HORN-SAT instances, then $\mathrm{P}=\mathrm{NP}$.
+\end{theorem}
+\begin{proof}
+Run the approximation algorithm and accept if the returned assignment has weight at least $19k/20$. When the optimum is at least $k$, the algorithm returns an assignment of weight at least $1919k/2000\ge19k/20$. When the optimum is below $19k/20$, every assignment falls below the acceptance threshold. The score can be computed in polynomial time by evaluating the clauses and summing their weights. The resulting decision algorithm solves the NP-hard promise gap in polynomial time.
+\end{proof}
+Khot introduced the Unique Games Conjecture \cite{Khot2002}. Theorem~1.1 of OpenAI's \emph{The Unique Games Theorem} supplies its gap theorem \cite{OpenAIUniqueGames2026}. The proof uses the matrix shortcode framework of Barak, Kothari, and Steurer and the Grassmann expansion theorem of Khot, Minzer, and Safra \cite{BarakKothariSteurer2019,KhotMinzerSafra2023}. With OpenAI's theorem as the cited UGC input, the complexity consequence above requires a polynomial-time approximation over the entire weighted Horn domain.
+
+\section{Lean statement}
+The challenge contains the weighted Max-Cut score identity and approximation transfer as its main theorem and the conditional complexity implication as its second theorem. The main theorem uses an explicit cut-quality premise for the published Max-Cut algorithm. The second theorem takes the cited hardness statement, the unrestricted approximation guarantee, and the polynomial running time of the composed classifier as explicit hypotheses. Lean verifies that the classifier, which compares $19k$ with twenty times the returned score, accepts every yes instance and rejects every no instance. This gives the implication from UGC to $\mathrm{P}=\mathrm{NP}$ under those hypotheses.
+
+\bibliographystyle{amsplain}
+\bibliography{biblio}
+\end{document}
