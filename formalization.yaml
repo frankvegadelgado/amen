@@ -1,21 +1,23 @@
 version: v0.4
 project:
-  name: "AmenSAT — Weighted Max-Horn-SAT approximation and a conditional P = NP consequence"
-  description: "A weighted Max-Cut approximation transfer to a family of Horn formulas and the conditional P = NP consequence of a hypothetical unrestricted weighted Horn approximation."
+  name: "AmenSAT: weighted Max-Horn-SAT approximation and a conditional P = NP consequence"
+  description: "Lean 4 formalization of the paper 'Weighted Max-Horn-SAT approximation and a conditional P = NP consequence'. The compared results are: the weighted Horn formula F_G built from a weighted Max-Cut instance, the score identity val = 2W + C, the decision equivalence with Max-Cut, the 1919/2000 approximation transferred from a cut with the Goemans-Williamson guarantee, the decision rule for the 19/20 promise gap, and the implication from the cited gap hardness to the conditional P = NP consequence of a hypothetical unrestricted weighted Horn approximation. Goemans-Williamson, Mahajan-Ramesh, the Brakensiek-Huang-Zwick hardness and the Unique Games theorem are cited hypotheses, not reproved."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
+      email: "vega.frank@gmail.com"
       affiliation: "Information Physics Institute"
   license: "Apache-2.0"
   responsible_maintainers:
     - name: "Frank Vega"
       github: "frankvegadelgado"
+      email: "vega.frank@gmail.com"
 
 classification:
   arxiv: ["cs.CC", "cs.DS"]
   msc: ["68Q25", "68W25"]
 
-paper: doc/paper.tex
+paper: paper.tex
 lean_toolchain_file: lean-toolchain
 
 sources:
@@ -23,32 +25,44 @@ sources:
     type: manuscript
     relationship: formalizes
     authors: ["Frank Vega"]
+  - title: "Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming"
+    relationship: background
+    authors: ["Michel X. Goemans", "David P. Williamson"]
+  - title: "Derandomizing approximation algorithms based on semidefinite programming"
+    relationship: background
+    authors: ["Sanjeev Mahajan", "H. Ramesh"]
+  - title: "Some simplified NP-complete graph problems"
+    relationship: background
+    authors: ["Michael R. Garey", "David S. Johnson", "Larry Stockmeyer"]
+  - title: "Tight approximability of MAX 2-SAT and relatives, under UGC"
+    relationship: background
+    authors: ["Joshua Brakensiek", "Neng Huang", "Uri Zwick"]
   - title: "The Unique Games Theorem"
     type: preprint
     relationship: background
     authors: ["OpenAI"]
-  - title: "Tight approximability of MAX 2-SAT and relatives, under UGC"
-    relationship: background
-    authors: ["Joshua Brakensiek", "Neng Huang", "Uri Zwick"]
 
 automation:
   methods:
+    - method: manual
+      notes: "The author states the theorems, writes and edits the paper (with the AI assistance described below), and reviews the formal statements in Challenge.lean."
     - method: other
-      notes: "Codex assisted with the Lean implementation and manuscript. Lean checks the proofs and the repository configures Comparator for the two public theorems."
+      notes: "Codex (OpenAI) and Claude (Anthropic) assisted in writing the Lean 4 formalization and in preparing the manuscript; the author reviewed and edited the AI-assisted content. The Lean proofs are checked by the Lean kernel via lake build, and lake comparator verifies Solution.lean against Challenge.lean in GitHub Actions. The account is in the Acknowledgments of the pinned manuscript (doc/paper.tex)."
 
 review:
   status: "self-assessed"
-  notes: "The project configures the Lean kernel build and Linux Comparator checks."
+  notes: "Checked by the author alone, not independently reviewed. The author reviewed the formal statements in Challenge.lean, the manuscript and the AI-assisted content, as the manuscript states. The mechanical basis is the Lean kernel check (lake build) and the Comparator run of Solution.lean against Challenge.lean in GitHub Actions."
 
 repository:
   role: substantive-development
-  related_formalizations: []
+
+related_formalizations: []
 
 main_result:
   name: horn_cut_reduction
   paper_theorem: thm:horn-cut
-  statement: "The weighted Max-Cut construction gives an NP-hard family of weighted MAX {1,2}-HORN-SAT with a deterministic polynomial-time 1919/2000 approximation. Lean checks the score identity and approximation transfer under the cited cut-quality premise. A second theorem derives the conditional P = NP consequence of a hypothetical unrestricted approximation."
-  lean_modules: [AmenSAT.HornCut, AmenSAT.CitedResults]
+  statement: "The weighted Max-Cut construction gives an NP-hard family of weighted MAX {1,2}-HORN-SAT with a deterministic polynomial-time 1919/2000 approximation. Lean checks the score identity, the decision equivalence and the approximation transfer under the cited cut-quality premise. A second theorem derives the conditional P = NP consequence of a hypothetical unrestricted approximation."
+  lean_modules: [AmenSAT.HornCut, AmenSAT.CitedResults, AmenSAT.WeightedHorn, AmenSAT.Syntax]
   cited_not_formalized:
     - "Goemans-Williamson weighted Max-Cut approximation and Mahajan-Ramesh derandomization."
     - "Garey-Johnson-Stockmeyer, NP-hardness of Simple Max-Cut."
@@ -59,18 +73,30 @@ modules:
   - name: AmenSAT.Syntax
     path: AmenSAT/Syntax.lean
     status: formalized
-    notes: "Boolean assignments, signed literals and Horn clause semantics."
-  - name: AmenSAT.CitedResults
-    path: AmenSAT/CitedResults.lean
-    status: axiomatized_as_hypotheses
-    notes: "The cited Horn threshold supplies the hardness hypothesis. Lean proves the gap decision rule and the implication."
+    notes: "Boolean assignments, signed literals, clauses of one or two literals and the Horn property."
+
+  - name: AmenSAT.WeightedHorn
+    path: AmenSAT/WeightedHorn.lean
+    status: formalized
+    notes: "Weighted MAX {1,2}-HORN-SAT instances with natural-number weights and the value of an assignment."
 
   - name: AmenSAT.HornCut
     path: AmenSAT/HornCut.lean
     status: formalized
-    notes: "Weighted graph-to-Horn construction, score and decision identities, and 1919/2000 approximation transfer."
+    notes: "Weighted graph-to-Horn construction F_G, the score identity val = 2W + C (lem:score), C <= W, and the decision equivalence (cor:decision)."
+
+  - name: AmenSAT.PromiseGap
+    path: AmenSAT/PromiseGap.lean
+    status: formalized
+    notes: "Solvers, deciders, the 19/20 promise gap, the classifier and its correctness (decision rule of thm:ugc-collapse), and 0.94615981 < 19/20 <= 1919/2000 in division-free form."
+
+  - name: AmenSAT.CitedResults
+    path: AmenSAT/CitedResults.lean
+    status: axiomatized_as_hypotheses
+    notes: "Explicit hypotheses for the Goemans-Williamson/Mahajan-Ramesh cut bound (IsGWCut) and the Brakensiek-Huang-Zwick gap hardness (HornGapHardness). Lean proves the 1919/2000 approximation transfer (thm:horn-cut) and the conditional implication (thm:ugc-collapse) from them."
 
 unformalized_in_lean:
   - "The weighted Max-Cut solver, its runtime, and the NP-hardness of Simple Max-Cut."
   - "The Unique Games theorem, the Horn gap hardness reduction, and the polynomial running time of the composed classifier."
-
+  - "The merged weights of the family and the recovery of the graph from the formula (rem:family)."
+  - "Rational weights (Lean uses natural-number weights, as after the scaling step of sec:gap)."

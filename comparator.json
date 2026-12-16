@@ -2,7 +2,13 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
+    "AmenSAT.Public.graph_formula_horn",
+    "AmenSAT.Public.horn_cut_score",
+    "AmenSAT.Public.horn_cut_decision",
+    "AmenSAT.Public.horn_cut_approx",
     "AmenSAT.Public.horn_cut_reduction",
+    "AmenSAT.Public.gap_threshold_arithmetic",
+    "AmenSAT.Public.gap_classifier_correct",
     "AmenSAT.Public.ugc_implies_p_eq_np_of_unrestricted_approximation"
   ],
   "definition_names": [],

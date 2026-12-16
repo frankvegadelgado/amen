@@ -1,33 +1,48 @@
 module
 
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import AmenSAT.Syntax
+public import AmenSAT.HornCut
+public import AmenSAT.PromiseGap
 
 @[expose] public section
 
+/-!
+# Published results used as explicit hypotheses
+
+Two steps of the paper rest on published theorems whose proofs are not formalized here.
+This module states exactly what the paper uses from them, as hypotheses with references,
+and proves what follows from them.
+
+* `IsGWCut`: the cut returned by the Goemans--Williamson semidefinite rounding
+  [Goemans and Williamson, J. ACM 42 (1995)] with the derandomization of Mahajan and
+  Ramesh [SIAM J. Comput. 28 (1999)] and a fixed precision allowance:
+  `cut ≥ (1757/2000) · maxcut`. `transfer` proves that such a cut is a `1919/2000`
+  approximation on `F_G` (Theorem `thm:horn-cut`).
+* `HornGapHardness`: the hardness of the `19/20` promise gap obtained from
+  Brakensiek--Huang--Zwick, Theorem 5.12 (https://arxiv.org/abs/2310.12911).
+  `collapse_of_unrestricted_approximation` proves the implication of Theorem
+  `thm:ugc-collapse` from it.
+
+The Unique Games Conjecture, the class equality `P = NP` and polynomial running time are
+not modelled: they enter as two propositions and one predicate.
+-/
+
 namespace AmenSAT.CitedResults
 
-/-- Weights are nonnegative integers. Rational weights can be scaled by a
-common denominator without changing any approximation ratio. -/
-structure WeightedHorn where
-  variableCount : ℕ
-  clauseCount : ℕ
-  formula : Formula variableCount clauseCount
-  weight : Fin clauseCount → ℕ
-  horn : ∀ i, (formula i).IsHorn
+open AmenSAT.HornCut AmenSAT.PromiseGap
 
-def WeightedHorn.value (F : WeightedHorn) (a : Assignment F.variableCount) : ℕ :=
-  ∑ i, if (F.formula i).eval a then F.weight i else 0
+/-- The cut guarantee supplied by Goemans–Williamson with
+Mahajan–Ramesh derandomization and fixed precision slack. -/
+def IsGWCut {n m : ℕ} (G : WeightedGraph n m) (a : Assignment n) : Prop :=
+  ∀ other, 1757 * cutWeight G other ≤ 2000 * cutWeight G a
 
-abbrev HornSolver := (F : WeightedHorn) → Assignment F.variableCount
-abbrev HornGapDecider := WeightedHorn → ℕ → Bool
-
-def UnrestrictedApproximation (solve : HornSolver) : Prop :=
-  ∀ (F : WeightedHorn) a, 1919 * F.value a ≤ 2000 * F.value (solve F)
-
-def DecidesHornGap (decideGap : HornGapDecider) : Prop :=
-  ∀ F k, ((∃ a, k ≤ F.value a) → decideGap F k = true) ∧
-    ((∀ a, 20 * F.value a < 19 * k) → decideGap F k = false)
+/-- Theorem `thm:horn-cut`: a cut with the cited guarantee is a `1919/2000`
+approximation on `F_G`. -/
+theorem transfer {n m : ℕ} (G : WeightedGraph n m) (a other : Assignment n)
+    (h : IsGWCut G a) : 1919 * (formula G).value other ≤ 2000 * (formula G).value a := by
+  rw [value_eq, value_eq]
+  have ha := h other
+  have hm := cutWeight_le G other
+  omega
 
 /-- Cited hardness premise: Brakensiek–Huang–Zwick, Theorem 5.12
 (https://arxiv.org/abs/2310.12911), gives UG-hardness past the Horn threshold
@@ -39,25 +54,6 @@ supplies the Unique Games gap theorem in the manuscript's application.
 The complexity propositions and the hardness reduction are explicit inputs. -/
 def HornGapHardness (UGC PEqualsNP : Prop) (PolynomialTime : HornGapDecider → Prop) : Prop :=
   UGC → ∀ decideGap, PolynomialTime decideGap → DecidesHornGap decideGap → PEqualsNP
-
-def gapClassifier (solve : HornSolver) : HornGapDecider := fun F k =>
-  decide (19 * k ≤ 20 * F.value (solve F))
-
-theorem gapClassifier_correct (solve : HornSolver) (hApprox : UnrestrictedApproximation solve) :
-    DecidesHornGap (gapClassifier solve) := by
-  intro F k
-  constructor
-  · rintro ⟨a, ha⟩
-    have hs := hApprox F a
-    unfold gapClassifier
-    exact decide_eq_true (by omega)
-  · intro hno
-    have hs := hno (solve F)
-    unfold gapClassifier
-    apply Bool.eq_false_iff.mpr
-    intro he
-    have hle := of_decide_eq_true he
-    omega
 
 /-- Evaluation and comparison take polynomial time on the output of a
 polynomial-time solver. The polynomial-time claim about that composition

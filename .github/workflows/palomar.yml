@@ -21,7 +21,7 @@ jobs:
       - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
         with:
           build: true
-      - name: Exercise the optimizer
+      - name: Run the smoke examples
         run: lake env lean scripts/Smoke.lean
 
   comparator:
@@ -39,5 +39,5 @@ jobs:
           sudo apt-get update -qq >/dev/null
           sudo apt-get install -y -qq bubblewrap >/dev/null
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - name: Compare Challenge and Solution
+      - name: Compare weighted Horn Challenge and Solution
         run: bash scripts/verify-comparator.sh
